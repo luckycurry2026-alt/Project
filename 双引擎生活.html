@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>双引擎生活 - 阅读与运动打卡</title>
+  <style>
+:root {
+  --cream-white: #FFF8F0; --warm-apricot: #FFDAB9; --soft-pink: #FFE4E1;
+  --light-peach: #FFECD2; --warm-brown: #D4A574; --soft-brown: #C9A87C;
+  --text-primary: #5D4E37; --text-secondary: #8B7355; --text-light: #A89880;
+  --border-color: #E8D5C4; --shadow-soft: rgba(212, 165, 116, 0.15);
+  --success-green: #A8D5BA; --mood-great: #FFD93D; --mood-good: #A8D5BA;
+  --mood-okay: #87CEEB; --mood-low: #DDA0DD; --mood-bad: #F0B6B6;
+  --chart-1: #FFB6C1; --chart-2: #98D8C8; --chart-3: #F7DC6F; --chart-4: #BB8FCE;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  background: linear-gradient(135deg, var(--cream-white) 0%, var(--light-peach) 100%);
+  min-height: 100vh; color: var(--text-primary); line-height: 1.6;
+}
+
+/* 大型装饰贴纸 */
+.deco-left, .deco-right { position: fixed; top: 0; bottom: 0; width: 120px; pointer-events: none; z-index: 0; overflow: hidden; }
+.deco-left { left: 0; }
+.deco-right { right: 0; }
+.deco-item { position: absolute; font-size: 3rem; opacity: 0.15; animation: floatDeco 8s ease-in-out infinite; }
+.deco-item.large { font-size: 5rem; opacity: 0.1; }
+.deco-left .d1 { top: 5%; left: 10px; animation-delay: 0s; }
+.deco-left .d2 { top: 20%; left: 30px; animation-delay: 1s; font-size: 4rem; }
+.deco-left .d3 { top: 38%; left: 5px; animation-delay: 2s; }
+.deco-left .d4 { top: 55%; left: 25px; animation-delay: 3s; font-size: 3.5rem; }
+.deco-left .d5 { top: 72%; left: 10px; animation-delay: 4s; }
+.deco-left .d6 { top: 88%; left: 20px; animation-delay: 5s; font-size: 4rem; }
+.deco-right .d1 { top: 8%; right: 15px; animation-delay: 0.5s; }
+.deco-right .d2 { top: 25%; right: 5px; animation-delay: 1.5s; font-size: 4rem; }
+.deco-right .d3 { top: 42%; right: 20px; animation-delay: 2.5s; }
+.deco-right .d4 { top: 58%; right: 8px; animation-delay: 3.5s; font-size: 3.5rem; }
+.deco-right .d5 { top: 75%; right: 15px; animation-delay: 4.5s; }
+.deco-right .d6 { top: 90%; right: 10px; animation-delay: 5.5s; font-size: 4rem; }
+@keyframes floatDeco { 0%,100% { transform: translateY(0) rotate(-5deg); } 50% { transform: translateY(-15px) rotate(5deg); } }
+
+/* 装饰边框 */
+.page-border { position: fixed; top: 10px; left: 10px; right: 10px; bottom: 10px; border: 3px dashed var(--warm-apricot); border-radius: 30px; pointer-events: none; z-index: 0; opacity: 0.3; }
+
+.app-container { max-width: 850px; margin: 0 auto; padding: 20px 30px; position: relative; z-index: 1; }
+
+/* 头部装饰 */
+.header-deco { text-align: center; margin-bottom: 10px; }
+.header-deco span { font-size: 1.5rem; margin: 0 8px; opacity: 0.6; }
+
+.app-header { text-align: center; padding: 15px; margin-bottom: 20px; background: white; border-radius: 25px; border: 2px dashed var(--border-color); box-shadow: 0 4px 20px var(--shadow-soft); }
+.app-title { font-size: 2rem; color: var(--text-primary); font-weight: 600; margin-bottom: 5px; background: linear-gradient(135deg, var(--warm-brown), var(--soft-pink)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+.app-subtitle { color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 12px; }
+
+.date-selector { display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; }
+.date-selector input[type="date"] { padding: 8px 12px; border: 2px dashed var(--border-color); border-radius: 12px; background: var(--cream-white); color: var(--warm-brown); font-size: 0.95rem; }
+.date-btn { padding: 8px 16px; border: 2px solid var(--border-color); border-radius: 15px; background: white; cursor: pointer; font-size: 0.9rem; transition: all 0.3s; }
+.date-btn:hover, .date-btn.active { background: var(--warm-apricot); border-color: var(--warm-brown); }
+
+.nav-tabs { display: flex; justify-content: center; gap: 8px; margin-bottom: 20px; }
+.nav-tab { padding: 10px 22px; background: white; border: 2px solid var(--border-color); border-radius: 20px; cursor: pointer; transition: all 0.3s; font-size: 0.95rem; color: var(--text-secondary); }
+.nav-tab:hover { border-color: var(--warm-apricot); transform: translateY(-2px); box-shadow: 0 4px 12px var(--shadow-soft); }
+.nav-tab.active { background: linear-gradient(135deg, var(--warm-apricot), var(--soft-pink)); border-color: var(--warm-apricot); color: var(--text-primary); font-weight: 500; }
+
+.card { background: white; border-radius: 20px; padding: 20px; margin-bottom: 15px; border: 2px dashed var(--border-color); box-shadow: 0 4px 15px var(--shadow-soft); position: relative; }
+.card::before { content: ''; position: absolute; top: -4px; left: 20px; right: 20px; height: 8px; background: linear-gradient(90deg, var(--warm-apricot), var(--soft-pink), var(--chart-2), var(--warm-apricot)); border-radius: 4px; opacity: 0.6; }
+.card-title { font-size: 1.1rem; color: var(--text-primary); margin-bottom: 15px; padding-bottom: 10px; border-bottom: 2px dotted var(--border-color); display: flex; align-items: center; gap: 8px; }
+.card-title .icon { font-size: 1.3rem; }
+
+.form-group { margin-bottom: 12px; }
+.form-label { display: block; margin-bottom: 5px; color: var(--text-secondary); font-size: 0.85rem; }
+.form-input, .form-textarea { width: 100%; padding: 10px 12px; border: 2px solid var(--border-color); border-radius: 12px; font-size: 0.9rem; color: var(--text-primary); background: var(--cream-white); transition: all 0.3s; }
+.form-input:focus, .form-textarea:focus { outline: none; border-color: var(--warm-apricot); box-shadow: 0 0 0 3px rgba(255,218,185,0.3); }
+.form-textarea { min-height: 70px; resize: vertical; }
+.form-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
+
+.btn { padding: 10px 18px; border: none; border-radius: 18px; cursor: pointer; font-size: 0.9rem; transition: all 0.3s; display: inline-flex; align-items: center; gap: 5px; }
+.btn-primary { background: linear-gradient(135deg, var(--warm-apricot), var(--soft-pink)); color: var(--text-primary); border: 2px solid var(--warm-brown); }
+.btn-primary:hover { transform: translateY(-2px); box-shadow: 0 4px 12px var(--shadow-soft); }
+.btn-secondary { background: white; color: var(--text-secondary); border: 2px dashed var(--border-color); }
+.btn-danger { background: var(--mood-bad); color: var(--text-primary); border: 2px solid #E09999; }
+.btn-small { padding: 5px 10px; font-size: 0.8rem; }
+
+/* 统计卡片 */
+.stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 15px; }
+.stat-card { text-align: center; padding: 15px 10px; background: linear-gradient(135deg, var(--cream-white), white); border-radius: 15px; border: 2px solid var(--border-color); position: relative; overflow: hidden; }
+.stat-card::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px; }
+.stat-card:nth-child(1)::before { background: var(--chart-1); }
+.stat-card:nth-child(2)::before { background: var(--chart-2); }
+.stat-card:nth-child(3)::before { background: var(--chart-3); }
+.stat-card:nth-child(4)::before { background: var(--chart-4); }
+.stat-card .stat-icon { font-size: 1.8rem; margin-bottom: 5px; }
+.stat-card .stat-value { font-size: 1.4rem; font-weight: 600; color: var(--warm-brown); }
+.stat-card .stat-label { font-size: 0.75rem; color: var(--text-secondary); }
+
+/* 环形进度图 */
+.ring-chart-container { display: flex; justify-content: center; gap: 30px; padding: 20px 0; flex-wrap: wrap; }
+.ring-chart { position: relative; width: 120px; height: 120px; }
+.ring-chart svg { transform: rotate(-90deg); }
+.ring-chart circle { fill: none; stroke-width: 10; }
+.ring-chart .bg { stroke: var(--border-color); }
+.ring-chart .progress { stroke-linecap: round; transition: stroke-dashoffset 0.5s ease; }
+.ring-chart-center { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); text-align: center; }
+.ring-chart-center .value { font-size: 1.3rem; font-weight: 600; color: var(--warm-brown); }
+.ring-chart-center .label { font-size: 0.7rem; color: var(--text-secondary); }
+.ring-chart-title { text-align: center; margin-top: 8px; font-size: 0.85rem; color: var(--text-primary); }
+
+/* 柱状图 */
+.bar-chart { display: flex; align-items: flex-end; justify-content: space-around; height: 130px; padding: 10px; background: var(--cream-white); border-radius: 15px; margin-top: 15px; }
+.bar-item { display: flex; flex-direction: column; align-items: center; }
+.bar { width: 24px; border-radius: 8px 8px 0 0; transition: height 0.5s ease; min-height: 4px; }
+.bar.reading { background: linear-gradient(to top, var(--chart-1), var(--soft-pink)); }
+.bar.exercise { background: linear-gradient(to top, var(--chart-2), #7DCEA0); }
+.bar-label { font-size: 0.7rem; color: var(--text-light); margin-top: 5px; }
+
+/* 周记录卡片 */
+.week-cards { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; margin-top: 15px; }
+.week-card { text-align: center; padding: 10px 5px; background: var(--cream-white); border-radius: 12px; border: 2px solid var(--border-color); }
+.week-card.today { border-color: var(--warm-apricot); background: linear-gradient(135deg, rgba(255,218,185,0.3), rgba(255,228,225,0.3)); }
+.week-card.has-record { border-color: var(--chart-2); }
+.week-card .day-name { font-size: 0.7rem; color: var(--text-light); }
+.week-card .day-num { font-size: 1rem; font-weight: 500; color: var(--text-primary); margin: 3px 0; }
+.week-card .day-status { font-size: 1.2rem; }
+
+/* 成就徽章 */
+.badges { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
+.badge { display: flex; align-items: center; gap: 5px; padding: 6px 12px; background: linear-gradient(135deg, var(--light-peach), var(--soft-pink)); border-radius: 20px; font-size: 0.8rem; }
+
+/* 书籍列表 */
+.book-list { display: grid; gap: 10px; margin-bottom: 12px; }
+.book-item { display: flex; align-items: center; padding: 12px; background: var(--cream-white); border-radius: 12px; border: 2px solid var(--border-color); gap: 12px; cursor: pointer; }
+.book-item.selected { border-color: var(--warm-apricot); background: linear-gradient(135deg, rgba(255,218,185,0.2), rgba(255,228,225,0.2)); }
+.book-cover { width: 45px; height: 60px; border-radius: 6px; overflow: hidden; background: linear-gradient(135deg, var(--warm-apricot), var(--soft-pink)); display: flex; align-items: center; justify-content: center; }
+.book-cover img { width: 100%; height: 100%; object-fit: cover; }
+.book-info { flex: 1; min-width: 0; }
+.book-title-text { font-weight: 500; font-size: 0.9rem; }
+.book-meta { font-size: 0.75rem; color: var(--text-secondary); }
+.progress-bar { height: 6px; background: var(--border-color); border-radius: 3px; margin-top: 6px; }
+.progress-fill { height: 100%; background: linear-gradient(90deg, var(--chart-1), var(--soft-pink)); border-radius: 3px; }
+
+
+/* 运动项目 */
+.exercise-types { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.exercise-type { padding: 8px 14px; background: var(--cream-white); border: 2px solid var(--border-color); border-radius: 18px; cursor: pointer; font-size: 0.85rem; display: flex; align-items: center; gap: 5px; }
+.exercise-type.selected { background: linear-gradient(135deg, var(--warm-apricot), var(--soft-pink)); border-color: var(--warm-brown); }
+.add-type-btn { padding: 8px 14px; background: white; border: 2px dashed var(--border-color); border-radius: 18px; cursor: pointer; font-size: 0.85rem; }
+
+/* 心情选择 */
+.mood-selector { display: flex; justify-content: center; gap: 15px; margin: 15px 0; }
+.mood-option { width: 55px; height: 55px; border-radius: 50%; border: 3px solid var(--border-color); cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 1.6rem; background: white; transition: all 0.3s; }
+.mood-option:hover { transform: scale(1.1); }
+.mood-option.selected { transform: scale(1.15); border-width: 4px; }
+.mood-option[data-mood="great"].selected { background: var(--mood-great); border-color: var(--mood-great); }
+.mood-option[data-mood="good"].selected { background: var(--mood-good); border-color: var(--mood-good); }
+.mood-option[data-mood="okay"].selected { background: var(--mood-okay); border-color: var(--mood-okay); }
+.mood-option[data-mood="low"].selected { background: var(--mood-low); border-color: var(--mood-low); }
+.mood-option[data-mood="bad"].selected { background: var(--mood-bad); border-color: var(--mood-bad); }
+
+/* AI建议 */
+.ai-box { background: linear-gradient(135deg, var(--light-peach), var(--soft-pink)); border-radius: 15px; padding: 15px; margin-top: 12px; border: 2px dashed var(--warm-brown); }
+.ai-box-title { font-weight: 500; margin-bottom: 6px; font-size: 0.9rem; }
+.ai-box-content { color: var(--text-secondary); font-size: 0.85rem; white-space: pre-line; }
+
+/* 完成按钮 */
+.complete-section { text-align: center; padding: 20px 0; }
+.btn-complete { padding: 14px 40px; font-size: 1.05rem; background: linear-gradient(135deg, var(--success-green), #90EE90); border: 3px solid #7CB98B; border-radius: 25px; cursor: pointer; }
+.btn-complete:hover { transform: translateY(-3px); }
+
+/* 弹窗 */
+.modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; z-index: 1000; padding: 15px; }
+.modal-content { background: white; border-radius: 20px; padding: 20px; max-width: 400px; width: 100%; border: 2px dashed var(--border-color); max-height: 85vh; overflow-y: auto; }
+.modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; padding-bottom: 10px; border-bottom: 2px dotted var(--border-color); }
+.modal-header h3 { font-size: 1.05rem; }
+.modal-close { background: none; border: none; font-size: 1.3rem; cursor: pointer; }
+.modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 15px; }
+
+.cover-section { margin-bottom: 12px; }
+.cover-preview { width: 70px; height: 95px; border: 2px dashed var(--border-color); border-radius: 8px; overflow: hidden; background: var(--cream-white); display: flex; align-items: center; justify-content: center; margin-bottom: 8px; }
+.cover-preview img { width: 100%; height: 100%; object-fit: cover; }
+.cover-btns { display: flex; gap: 6px; }
+.cover-btns input[type="file"] { display: none; }
+.cover-btns label, .cover-btns button { padding: 5px 10px; border: 2px solid var(--border-color); border-radius: 10px; background: white; cursor: pointer; font-size: 0.8rem; }
+
+.summary-modal { position: fixed; inset: 0; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; z-index: 1000; }
+.summary-box { background: white; border-radius: 25px; padding: 25px; max-width: 420px; width: 95%; border: 3px dashed var(--warm-apricot); max-height: 85vh; overflow-y: auto; }
+.summary-header { text-align: center; margin-bottom: 20px; }
+.summary-header h2 { font-size: 1.3rem; }
+.summary-section { padding: 12px; background: var(--cream-white); border-radius: 12px; margin-bottom: 12px; }
+.summary-section h3 { font-size: 0.95rem; color: var(--warm-brown); margin-bottom: 6px; }
+.summary-section p { font-size: 0.85rem; color: var(--text-secondary); }
+.quote-box { background: linear-gradient(135deg, var(--warm-apricot), var(--soft-pink)); border-radius: 15px; padding: 18px; text-align: center; margin: 15px 0; }
+
+.empty-state { text-align: center; padding: 25px; color: var(--text-light); }
+.empty-state .icon { font-size: 2.5rem; opacity: 0.4; }
+
+.tab-content { display: none; }
+.tab-content.active { display: block; }
+
+@media (max-width: 700px) {
+  .deco-left, .deco-right { width: 50px; }
+  .deco-item { font-size: 1.8rem !important; }
+  .stats-row { grid-template-columns: repeat(2, 1fr); }
+  .ring-chart { width: 90px; height: 90px; }
+  .week-cards { gap: 4px; }
+}
+  </style>
+</head>
+<body>
+
+
+  <!-- 装饰边框 -->
+  <div class="page-border"></div>
+  
+  <!-- 左侧装饰 - 阅读主题 -->
+  <div class="deco-left">
+    <div class="deco-item d1">📚</div>
+    <div class="deco-item d2">📖</div>
+    <div class="deco-item d3">✏️</div>
+    <div class="deco-item d4">📝</div>
+    <div class="deco-item d5">🎓</div>
+    <div class="deco-item d6">💡</div>
+  </div>
+  
+  <!-- 右侧装饰 - 运动主题 -->
+  <div class="deco-right">
+    <div class="deco-item d1">🏃</div>
+    <div class="deco-item d2">💪</div>
+    <div class="deco-item d3">🚴</div>
+    <div class="deco-item d4">🏊</div>
+    <div class="deco-item d5">⚡</div>
+    <div class="deco-item d6">🎯</div>
+  </div>
+
+  <div id="app" class="app-container">
+    <!-- 头部装饰 -->
+    <div class="header-deco"><span>🌸</span><span>✨</span><span>🌿</span></div>
+    
+    <header class="app-header">
+      <h1 class="app-title">📚 双引擎生活 🏃</h1>
+      <p class="app-subtitle">阅读点亮心灵 · 运动强健体魄</p>
+      <div class="date-selector">
+        <button class="date-btn" :class="{ active: isToday }" @click="setToday">今天</button>
+        <input type="date" v-model="selectedDate" @change="onDateChange">
+        <span style="color: var(--text-secondary); font-size: 0.85rem;">{{ displayDate }}</span>
+      </div>
+    </header>
+
+    <nav class="nav-tabs">
+      <button class="nav-tab" :class="{ active: activeTab === 'reading' }" @click="switchTab('reading')">📚 阅读</button>
+      <button class="nav-tab" :class="{ active: activeTab === 'exercise' }" @click="switchTab('exercise')">🏃 运动</button>
+      <button class="nav-tab" :class="{ active: activeTab === 'mood' }" @click="switchTab('mood')">💭 心情</button>
+    </nav>
+
+
+    <!-- 阅读模块 -->
+    <div class="tab-content" :class="{ active: activeTab === 'reading' }">
+      <!-- 统计卡片 -->
+      <div class="stats-row">
+        <div class="stat-card"><div class="stat-icon">🔥</div><div class="stat-value">{{ readingStats.currentStreak }}</div><div class="stat-label">连续打卡</div></div>
+        <div class="stat-card"><div class="stat-icon">⏱️</div><div class="stat-value">{{ formatDuration(readingStats.totalMinutes) }}</div><div class="stat-label">累计时长</div></div>
+        <div class="stat-card"><div class="stat-icon">📚</div><div class="stat-value">{{ readingStats.totalBooks }}</div><div class="stat-label">在读书籍</div></div>
+        <div class="stat-card"><div class="stat-icon">✅</div><div class="stat-value">{{ readingStats.completedBooks }}</div><div class="stat-label">已读完</div></div>
+      </div>
+
+      <!-- 环形图和柱状图 -->
+      <div class="card">
+        <h2 class="card-title"><span class="icon">📊</span> 阅读数据可视化</h2>
+        <div class="ring-chart-container">
+          <div>
+            <div class="ring-chart">
+              <svg width="120" height="120">
+                <defs><linearGradient id="gradReading" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" style="stop-color:#FFB6C1"/><stop offset="100%" style="stop-color:#FF69B4"/></linearGradient></defs>
+                <circle class="bg" cx="60" cy="60" r="50"/>
+                <circle class="progress reading" cx="60" cy="60" r="50" :stroke-dasharray="314" :stroke-dashoffset="314 - (readingGoalPercent * 314 / 100)"/>
+              </svg>
+              <div class="ring-chart-center"><div class="value">{{ readingGoalPercent }}%</div><div class="label">今日目标</div></div>
+            </div>
+            <div class="ring-chart-title">📖 阅读进度</div>
+          </div>
+          <div>
+            <div class="ring-chart">
+              <svg width="120" height="120">
+                <defs><linearGradient id="gradBooks" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" style="stop-color:#98D8C8"/><stop offset="100%" style="stop-color:#2ECC71"/></linearGradient></defs>
+                <circle class="bg" cx="60" cy="60" r="50"/>
+                <circle class="progress" style="stroke: url(#gradBooks);" cx="60" cy="60" r="50" :stroke-dasharray="314" :stroke-dashoffset="314 - (bookProgressPercent * 314 / 100)"/>
+              </svg>
+              <div class="ring-chart-center"><div class="value">{{ bookProgressPercent }}%</div><div class="label">书籍进度</div></div>
+            </div>
+            <div class="ring-chart-title">📕 当前书籍</div>
+          </div>
+        </div>
+        <!-- 周柱状图 -->
+        <div class="bar-chart">
+          <div class="bar-item" v-for="(day, i) in weekReadingData" :key="i">
+            <div class="bar reading" :style="{ height: day.height + 'px' }"></div>
+            <div class="bar-label">{{ day.label }}</div>
+          </div>
+        </div>
+        <!-- 周卡片 -->
+        <div class="week-cards">
+          <div class="week-card" v-for="(day, i) in weekDays" :key="i" :class="{ today: day.isToday, 'has-record': day.hasRecord }">
+            <div class="day-name">{{ day.name }}</div>
+            <div class="day-num">{{ day.date }}</div>
+            <div class="day-status">{{ day.hasRecord ? '✅' : '○' }}</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 书架 -->
+      <div class="card">
+        <h2 class="card-title"><span class="icon">📖</span> 我的书架</h2>
+        <div class="book-list" v-if="books.length > 0">
+          <div class="book-item" v-for="book in books" :key="book.id" :class="{ selected: selectedBook?.id === book.id }" @click="selectBook(book)">
+            <div class="book-cover"><img v-if="book.cover" :src="book.cover"><span v-else>📕</span></div>
+            <div class="book-info">
+              <div class="book-title-text">{{ book.title }}</div>
+              <div class="book-meta">{{ book.author }} · {{ book.currentPage }}/{{ book.totalPages }}页</div>
+              <div class="progress-bar"><div class="progress-fill" :style="{ width: (book.currentPage / book.totalPages * 100) + '%' }"></div></div>
+            </div>
+            <button class="btn btn-danger btn-small" @click.stop="deleteBook(book.id)">删除</button>
+          </div>
+        </div>
+        <div class="empty-state" v-else><div class="icon">📚</div><p>还没有添加书籍~</p></div>
+        <button class="btn btn-secondary" @click="showAddBookModal = true">➕ 添加书籍</button>
+        <!-- 成就徽章 -->
+        <div class="badges" v-if="readingStats.totalDays > 0">
+          <div class="badge" v-if="readingStats.currentStreak >= 3"><span class="badge-icon">🔥</span>连续{{ readingStats.currentStreak }}天</div>
+          <div class="badge" v-if="readingStats.totalBooks >= 3"><span class="badge-icon">📚</span>书虫</div>
+          <div class="badge" v-if="readingStats.completedBooks >= 1"><span class="badge-icon">🏆</span>完成{{ readingStats.completedBooks }}本</div>
+        </div>
+      </div>
+
+      <!-- 今日阅读 -->
+      <div class="card">
+        <h2 class="card-title"><span class="icon">✏️</span> {{ isToday ? '今日' : displayDate.slice(5) }}阅读记录</h2>
+        <div class="form-group" v-if="selectedBook"><label class="form-label">当前阅读：{{ selectedBook.title }}</label></div>
+        <div class="form-row">
+          <div class="form-group"><label class="form-label">阅读时长（分钟）</label><input type="number" class="form-input" v-model.number="readingForm.duration" min="0" max="480"></div>
+          <div class="form-group"><label class="form-label">读到第几页</label><input type="number" class="form-input" v-model.number="readingForm.currentPage" min="0" :max="selectedBook?.totalPages || 9999"></div>
+        </div>
+        <div class="form-group"><label class="form-label">读书笔记（可选）</label><textarea class="form-textarea" v-model="readingForm.note" placeholder="记录阅读感悟..."></textarea></div>
+      </div>
+    </div>
+
+    <!-- 运动模块 -->
+    <div class="tab-content" :class="{ active: activeTab === 'exercise' }">
+      <!-- 统计卡片 -->
+      <div class="stats-row">
+        <div class="stat-card"><div class="stat-icon">🔥</div><div class="stat-value">{{ exerciseStats.currentStreak }}</div><div class="stat-label">连续打卡</div></div>
+        <div class="stat-card"><div class="stat-icon">⏱️</div><div class="stat-value">{{ formatDuration(exerciseStats.totalMinutes) }}</div><div class="stat-label">累计时长</div></div>
+        <div class="stat-card"><div class="stat-icon">🔥</div><div class="stat-value">{{ exerciseStats.totalCalories }}</div><div class="stat-label">消耗卡路里</div></div>
+        <div class="stat-card"><div class="stat-icon">📅</div><div class="stat-value">{{ exerciseStats.totalDays }}</div><div class="stat-label">运动天数</div></div>
+      </div>
+
+      <!-- 环形图和柱状图 -->
+      <div class="card">
+        <h2 class="card-title"><span class="icon">📊</span> 运动数据可视化</h2>
+        <div class="ring-chart-container">
+          <div>
+            <div class="ring-chart">
+              <svg width="120" height="120">
+                <defs><linearGradient id="gradExercise" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" style="stop-color:#98D8C8"/><stop offset="100%" style="stop-color:#2ECC71"/></linearGradient></defs>
+                <circle class="bg" cx="60" cy="60" r="50"/>
+                <circle class="progress exercise" cx="60" cy="60" r="50" :stroke-dasharray="314" :stroke-dashoffset="314 - (exerciseGoalPercent * 314 / 100)"/>
+              </svg>
+              <div class="ring-chart-center"><div class="value">{{ exerciseGoalPercent }}%</div><div class="label">今日目标</div></div>
+            </div>
+            <div class="ring-chart-title">🏃 运动进度</div>
+          </div>
+          <div>
+            <div class="ring-chart">
+              <svg width="120" height="120">
+                <defs><linearGradient id="gradCal" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" style="stop-color:#F7DC6F"/><stop offset="100%" style="stop-color:#F39C12"/></linearGradient></defs>
+                <circle class="bg" cx="60" cy="60" r="50"/>
+                <circle class="progress" style="stroke: url(#gradCal);" cx="60" cy="60" r="50" :stroke-dasharray="314" :stroke-dashoffset="314 - (calorieGoalPercent * 314 / 100)"/>
+              </svg>
+              <div class="ring-chart-center"><div class="value">{{ exerciseForm.calories }}</div><div class="label">卡路里</div></div>
+            </div>
+            <div class="ring-chart-title">🔥 热量消耗</div>
+          </div>
+        </div>
+        <!-- 周柱状图 -->
+        <div class="bar-chart">
+          <div class="bar-item" v-for="(day, i) in weekExerciseData" :key="i">
+            <div class="bar exercise" :style="{ height: day.height + 'px' }"></div>
+            <div class="bar-label">{{ day.label }}</div>
+          </div>
+        </div>
+        <!-- 周卡片 -->
+        <div class="week-cards">
+          <div class="week-card" v-for="(day, i) in weekDaysExercise" :key="i" :class="{ today: day.isToday, 'has-record': day.hasRecord }">
+            <div class="day-name">{{ day.name }}</div>
+            <div class="day-num">{{ day.date }}</div>
+            <div class="day-status">{{ day.hasRecord ? '💪' : '○' }}</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 今日运动 -->
+      <div class="card">
+        <h2 class="card-title"><span class="icon">🏃</span> {{ isToday ? '今日' : displayDate.slice(5) }}运动记录</h2>
+        <div class="form-group">
+          <label class="form-label">选择运动项目</label>
+          <div class="exercise-types">
+            <div class="exercise-type" v-for="type in allExerciseTypes" :key="type.id" :class="{ selected: selectedExercise === type.id }" @click="selectedExercise = type.id">
+              <span>{{ type.icon }}</span><span>{{ type.name }}</span>
+              <span v-if="type.custom" class="del" @click.stop="deleteExerciseType(type.id)">×</span>
+            </div>
+            <button class="add-type-btn" @click="showAddExerciseModal = true">➕ 添加</button>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label class="form-label">运动时长（分钟）</label><input type="number" class="form-input" v-model.number="exerciseForm.duration" min="0" max="480"></div>
+          <div class="form-group"><label class="form-label">消耗卡路里</label><input type="number" class="form-input" v-model.number="exerciseForm.calories" min="0"></div>
+          <div class="form-group"><label class="form-label">今日体重（kg）</label><input type="number" class="form-input" v-model="exerciseForm.weight" step="0.1" min="0" placeholder="可选"></div>
+        </div>
+        <div class="ai-box" v-if="aiSuggestion"><div class="ai-box-title">💡 AI 运动建议</div><div class="ai-box-content">{{ aiSuggestion }}</div></div>
+        <!-- 成就徽章 -->
+        <div class="badges" v-if="exerciseStats.totalDays > 0">
+          <div class="badge" v-if="exerciseStats.currentStreak >= 3"><span class="badge-icon">🔥</span>连续{{ exerciseStats.currentStreak }}天</div>
+          <div class="badge" v-if="exerciseStats.totalCalories >= 1000"><span class="badge-icon">⚡</span>燃烧1000+卡</div>
+          <div class="badge" v-if="exerciseStats.totalDays >= 7"><span class="badge-icon">🏆</span>运动达人</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 心情模块 -->
+    <div class="tab-content" :class="{ active: activeTab === 'mood' }">
+      <div class="card">
+        <h2 class="card-title"><span class="icon">💭</span> {{ isToday ? '今日' : displayDate.slice(5) }}心情</h2>
+        <p style="text-align: center; color: var(--text-secondary); margin-bottom: 10px;">今天的心情怎么样？</p>
+        <div class="mood-selector">
+          <div class="mood-option" v-for="mood in moods" :key="mood.id" :data-mood="mood.id" :class="{ selected: selectedMood === mood.id }" @click="selectMood(mood.id)">{{ mood.emoji }}</div>
+        </div>
+        <div class="form-group" style="margin-top: 15px;"><label class="form-label">心情备注（可选）</label><textarea class="form-textarea" v-model="moodNote" placeholder="记录心情故事..."></textarea></div>
+      </div>
+    </div>
+
+    <div class="complete-section"><button class="btn-complete" @click="completeRecord">✨ 记录完成，生成复盘</button></div>
+
+    <!-- 添加书籍弹窗 -->
+    <div class="modal-overlay" v-if="showAddBookModal" @click.self="showAddBookModal = false">
+      <div class="modal-content">
+        <div class="modal-header"><h3>📚 添加新书</h3><button class="modal-close" @click="showAddBookModal = false">×</button></div>
+        <div class="cover-section">
+          <label class="form-label">书籍封面</label>
+          <div class="cover-preview"><img v-if="newBook.cover" :src="newBook.cover"><span v-else class="ph">📕</span></div>
+          <div class="cover-btns">
+            <input type="file" id="coverFile" accept="image/*" @change="handleCoverUpload">
+            <label for="coverFile">📷 上传</label>
+            <button type="button" @click="searchCover">🔍 搜索</button>
+          </div>
+        </div>
+        <div class="form-group"><label class="form-label">书名</label><input type="text" class="form-input" v-model="newBook.title" placeholder="输入书名" @blur="autoSearchCover"></div>
+        <div class="form-group"><label class="form-label">作者</label><input type="text" class="form-input" v-model="newBook.author" placeholder="输入作者名"></div>
+        <div class="form-group"><label class="form-label">总页数</label><input type="number" class="form-input" v-model.number="newBook.totalPages" min="1"></div>
+        <div class="modal-actions"><button class="btn btn-secondary" @click="showAddBookModal = false">取消</button><button class="btn btn-primary" @click="addBook">添加</button></div>
+      </div>
+    </div>
+
+    <!-- 添加运动项目弹窗 -->
+    <div class="modal-overlay" v-if="showAddExerciseModal" @click.self="showAddExerciseModal = false">
+      <div class="modal-content">
+        <div class="modal-header"><h3>🏃 添加运动项目</h3><button class="modal-close" @click="showAddExerciseModal = false">×</button></div>
+        <div class="form-group"><label class="form-label">运动名称</label><input type="text" class="form-input" v-model="newExercise.name" placeholder="如：爬山"></div>
+        <div class="form-group"><label class="form-label">图标（emoji）</label><input type="text" class="form-input" v-model="newExercise.icon" placeholder="如：⛰️"></div>
+        <div class="form-group"><label class="form-label">每分钟消耗卡路里</label><input type="number" class="form-input" v-model.number="newExercise.caloriesPerMin" min="1" max="30"></div>
+        <div class="modal-actions"><button class="btn btn-secondary" @click="showAddExerciseModal = false">取消</button><button class="btn btn-primary" @click="addExerciseType">添加</button></div>
+      </div>
+    </div>
+
+    <!-- 复盘总结弹窗 -->
+    <div class="summary-modal" v-if="showSummary" @click.self="closeSummary">
+      <div class="summary-box">
+        <div class="summary-header"><h2>🌟 {{ isToday ? '今日' : displayDate }}复盘</h2><div class="date">{{ displayDate }}</div></div>
+        <div class="summary-section" v-if="summaryData.reading"><h3>📚 阅读</h3><p>阅读了 <strong>{{ formatDuration(summaryData.reading.duration) }}</strong></p><p v-if="summaryData.reading.bookTitle">书籍：{{ summaryData.reading.bookTitle }}</p><p v-if="summaryData.reading.note">笔记：{{ summaryData.reading.note }}</p></div>
+        <div class="summary-section" v-if="summaryData.exercise"><h3>🏃 运动</h3><p>{{ getExerciseTypeName(summaryData.exercise.type) }} {{ formatDuration(summaryData.exercise.duration) }}</p><p>消耗 <strong>{{ summaryData.exercise.calories }}</strong> 卡路里</p><p v-if="summaryData.exercise.weight">体重：{{ summaryData.exercise.weight }} kg</p></div>
+        <div class="summary-section" v-if="summaryData.mood"><h3>💭 心情</h3><p>{{ getMoodLabel(summaryData.mood.mood) }}</p><p v-if="summaryData.mood.note">{{ summaryData.mood.note }}</p></div>
+        <div class="quote-box"><div class="quote">"{{ summaryData.quote }}"</div></div>
+        <button class="btn btn-primary" style="width:100%; margin-top:15px;" @click="closeSummary">好的，继续加油！</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+  <script>
+const Storage = {
+  KEYS: { BOOKS: 'dual_engine_books', READING_RECORDS: 'dual_engine_reading_records', EXERCISE_RECORDS: 'dual_engine_exercise_records', MOOD_RECORDS: 'dual_engine_mood_records', CUSTOM_EXERCISES: 'dual_engine_custom_exercises' },
+  get(key) { const d = localStorage.getItem(key); return d ? JSON.parse(d) : null; },
+  set(key, value) { localStorage.setItem(key, JSON.stringify(value)); },
+  getBooks() { return this.get(this.KEYS.BOOKS) || []; },
+  saveBooks(b) { this.set(this.KEYS.BOOKS, b); },
+  getReadingRecords() { return this.get(this.KEYS.READING_RECORDS) || {}; },
+  saveReadingRecords(r) { this.set(this.KEYS.READING_RECORDS, r); },
+  getExerciseRecords() { return this.get(this.KEYS.EXERCISE_RECORDS) || {}; },
+  saveExerciseRecords(r) { this.set(this.KEYS.EXERCISE_RECORDS, r); },
+  getMoodRecords() { return this.get(this.KEYS.MOOD_RECORDS) || {}; },
+  saveMoodRecords(r) { this.set(this.KEYS.MOOD_RECORDS, r); },
+  getCustomExercises() { return this.get(this.KEYS.CUSTOM_EXERCISES) || []; },
+  saveCustomExercises(e) { this.set(this.KEYS.CUSTOM_EXERCISES, e); }
+};
+
+const defaultExerciseTypes = [
+  { id: 'running', name: '跑步', icon: '🏃', caloriesPerMin: 10 },
+  { id: 'walking', name: '散步', icon: '🚶', caloriesPerMin: 4 },
+  { id: 'cycling', name: '骑行', icon: '🚴', caloriesPerMin: 8 },
+  { id: 'swimming', name: '游泳', icon: '🏊', caloriesPerMin: 12 },
+  { id: 'yoga', name: '瑜伽', icon: '🧘', caloriesPerMin: 4 },
+  { id: 'gym', name: '健身', icon: '🏋️', caloriesPerMin: 8 },
+  { id: 'basketball', name: '篮球', icon: '🏀', caloriesPerMin: 9 },
+  { id: 'badminton', name: '羽毛球', icon: '🏸', caloriesPerMin: 7 },
+  { id: 'dancing', name: '跳舞', icon: '💃', caloriesPerMin: 6 },
+  { id: 'hiking', name: '徒步', icon: '🥾', caloriesPerMin: 6 }
+];
+
+const suggestions = {
+  running: ['跑步是很棒的有氧运动！建议保持匀速呼吸，跑后记得拉伸~', '今天的跑步很棒！下次可以尝试间歇跑~'],
+  walking: ['散步是最温和的运动方式，适合放松身心~'],
+  cycling: ['骑行是低冲击的有氧运动，对膝盖很友好~'],
+  swimming: ['游泳是全身性运动，对关节零压力！'],
+  yoga: ['瑜伽帮助身心平衡，专注呼吸和体式~'],
+  gym: ['力量训练很重要！记得补充蛋白质~'],
+  default: ['运动是最好的投资！每一次坚持都在让自己变得更好~', '今天的汗水是明天的收获！']
+};
+
+const positiveQuotes = [
+  "每一个今天，都是明天的基石", "坚持的意义，在于成为更好的自己", "生活不会辜负每一个认真努力的人",
+  "你的每一份付出，都在悄悄改变着未来", "今天的汗水，是明天的勋章", "慢慢来，比较快",
+  "每一次记录，都是对自己的温柔承诺", "你比想象中更强大", "小小的进步，也是了不起的成就",
+  "今天的你，值得一个大大的拥抱", "保持热爱，奔赴山海", "每一天都是新的开始",
+  "做自己的太阳，无需借助谁的光", "生活明朗，万物可爱，你也是", "愿你眼里有光，心中有爱"
+];
+
+const { createApp, ref, reactive, computed, onMounted, watch } = Vue;
+
+const app = createApp({
+  setup() {
+    const activeTab = ref('reading');
+    const selectedDate = ref(new Date().toISOString().split('T')[0]);
+    const todayStr = new Date().toISOString().split('T')[0];
+
+    const isToday = computed(() => selectedDate.value === todayStr);
+    const displayDate = computed(() => {
+      const d = new Date(selectedDate.value);
+      return d.toLocaleDateString('zh-CN', { year: 'numeric', month: 'long', day: 'numeric', weekday: 'short' });
+    });
+
+    const setToday = () => { selectedDate.value = todayStr; loadDateData(); };
+    const onDateChange = () => { loadDateData(); };
+
+    // 阅读
+    const books = ref([]);
+    const selectedBook = ref(null);
+    const showAddBookModal = ref(false);
+    const newBook = reactive({ title: '', author: '', totalPages: 100, cover: '' });
+    const readingForm = reactive({ duration: 0, currentPage: 0, note: '' });
+    const readingStats = ref({ totalMinutes: 0, totalDays: 0, currentStreak: 0, totalBooks: 0, completedBooks: 0 });
+
+    // 运动
+    const customExercises = ref([]);
+    const selectedExercise = ref('running');
+    const exerciseForm = reactive({ duration: 0, calories: 0, weight: '' });
+    const exerciseStats = ref({ totalMinutes: 0, totalCalories: 0, totalDays: 0, currentStreak: 0 });
+    const aiSuggestion = ref('');
+    const showAddExerciseModal = ref(false);
+    const newExercise = reactive({ name: '', icon: '🏃', caloriesPerMin: 6 });
+
+    const allExerciseTypes = computed(() => {
+      const custom = customExercises.value.map(e => ({ ...e, custom: true }));
+      return [...defaultExerciseTypes, ...custom];
+    });
+
+    // 心情
+    const selectedMood = ref('');
+    const moodNote = ref('');
+    const moods = [
+      { id: 'great', emoji: '😄', label: '超棒' }, { id: 'good', emoji: '😊', label: '不错' },
+      { id: 'okay', emoji: '😐', label: '一般' }, { id: 'low', emoji: '😔', label: '低落' }, { id: 'bad', emoji: '😢', label: '难过' }
+    ];
+
+    // 复盘
+    const showSummary = ref(false);
+    const summaryData = reactive({ reading: null, exercise: null, mood: null, quote: '' });
+
+    // 环形图百分比
+    const readingGoalPercent = computed(() => Math.min(100, Math.round(readingForm.duration / 30 * 100)));
+    const exerciseGoalPercent = computed(() => Math.min(100, Math.round(exerciseForm.duration / 30 * 100)));
+    const calorieGoalPercent = computed(() => Math.min(100, Math.round(exerciseForm.calories / 300 * 100)));
+    const bookProgressPercent = computed(() => {
+      if (!selectedBook.value) return 0;
+      return Math.round(readingForm.currentPage / selectedBook.value.totalPages * 100);
+    });
+
+    // 周数据
+    const getWeekData = (records, type) => {
+      const data = [];
+      const dayNames = ['日', '一', '二', '三', '四', '五', '六'];
+      for (let i = 6; i >= 0; i--) {
+        const d = new Date(); d.setDate(d.getDate() - i);
+        const key = d.toISOString().split('T')[0];
+        const rec = records[key];
+        const duration = rec?.duration || 0;
+        data.push({
+          label: dayNames[d.getDay()],
+          height: Math.min(80, duration * 1.5),
+          duration,
+          name: dayNames[d.getDay()],
+          date: d.getDate(),
+          isToday: key === todayStr,
+          hasRecord: duration > 0
+        });
+      }
+      return data;
+    };
+
+    const weekReadingData = computed(() => getWeekData(Storage.getReadingRecords(), 'reading'));
+    const weekExerciseData = computed(() => getWeekData(Storage.getExerciseRecords(), 'exercise'));
+    const weekDays = computed(() => weekReadingData.value);
+    const weekDaysExercise = computed(() => weekExerciseData.value);
+
+    // 统计
+    const calcStats = (records, isExercise = false) => {
+      let totalMinutes = 0, totalCalories = 0, totalDays = 0, currentStreak = 0;
+      let checkDate = new Date();
+      while (true) {
+        const key = checkDate.toISOString().split('T')[0];
+        if (records[key] && records[key].duration > 0) { currentStreak++; checkDate.setDate(checkDate.getDate() - 1); }
+        else break;
+      }
+      Object.values(records).forEach(r => { if (r.duration > 0) { totalMinutes += r.duration; if (isExercise) totalCalories += r.calories || 0; totalDays++; } });
+      return { totalMinutes, totalCalories, totalDays, currentStreak };
+    };
+
+    const updateStats = () => {
+      const rStats = calcStats(Storage.getReadingRecords());
+      const bks = Storage.getBooks();
+      readingStats.value = { ...rStats, totalBooks: bks.length, completedBooks: bks.filter(b => b.currentPage >= b.totalPages).length };
+      exerciseStats.value = calcStats(Storage.getExerciseRecords(), true);
+    };
+
+    const loadDateData = () => {
+      const key = selectedDate.value;
+      const rRec = Storage.getReadingRecords()[key];
+      if (rRec) { readingForm.duration = rRec.duration; readingForm.currentPage = rRec.currentPage; readingForm.note = rRec.note || '';
+        if (rRec.bookId) selectedBook.value = books.value.find(b => b.id === rRec.bookId);
+      } else { readingForm.duration = 0; readingForm.currentPage = selectedBook.value?.currentPage || 0; readingForm.note = ''; }
+
+      const eRec = Storage.getExerciseRecords()[key];
+      if (eRec) { selectedExercise.value = eRec.type || 'running'; exerciseForm.duration = eRec.duration; exerciseForm.calories = eRec.calories; exerciseForm.weight = eRec.weight || ''; aiSuggestion.value = eRec.suggestion || ''; }
+      else { exerciseForm.duration = 0; exerciseForm.calories = 0; exerciseForm.weight = ''; aiSuggestion.value = ''; }
+
+      const mRec = Storage.getMoodRecords()[key];
+      if (mRec) { selectedMood.value = mRec.mood; moodNote.value = mRec.note || ''; }
+      else { selectedMood.value = ''; moodNote.value = ''; }
+    };
+
+    const loadData = () => {
+      books.value = Storage.getBooks();
+      customExercises.value = Storage.getCustomExercises();
+      updateStats();
+      loadDateData();
+    };
+
+    // 书籍操作
+    const addBook = () => {
+      if (!newBook.title.trim()) return;
+      const bks = Storage.getBooks();
+      bks.push({ id: Date.now().toString(), title: newBook.title, author: newBook.author, totalPages: newBook.totalPages, currentPage: 0, cover: newBook.cover, notes: [] });
+      Storage.saveBooks(bks);
+      books.value = bks;
+      updateStats();
+      newBook.title = ''; newBook.author = ''; newBook.totalPages = 100; newBook.cover = '';
+      showAddBookModal.value = false;
+    };
+
+    const deleteBook = (id) => {
+      if (confirm('确定删除？')) {
+        const bks = Storage.getBooks().filter(b => b.id !== id);
+        Storage.saveBooks(bks);
+        books.value = bks;
+        if (selectedBook.value?.id === id) selectedBook.value = null;
+        updateStats();
+      }
+    };
+
+    const selectBook = (book) => { selectedBook.value = book; readingForm.currentPage = book.currentPage || 0; };
+
+    const handleCoverUpload = (e) => {
+      const file = e.target.files[0];
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = (ev) => { newBook.cover = ev.target.result; };
+        reader.readAsDataURL(file);
+      }
+    };
+
+    const searchCover = () => {
+      if (newBook.title) {
+        newBook.cover = 'https://covers.openlibrary.org/b/title/' + encodeURIComponent(newBook.title) + '-M.jpg';
+      }
+    };
+
+    const autoSearchCover = () => { if (newBook.title && !newBook.cover) searchCover(); };
+
+    // 运动项目操作
+    const addExerciseType = () => {
+      if (!newExercise.name.trim()) return;
+      const customs = Storage.getCustomExercises();
+      customs.push({ id: 'custom_' + Date.now(), name: newExercise.name, icon: newExercise.icon || '🏃', caloriesPerMin: newExercise.caloriesPerMin || 6 });
+      Storage.saveCustomExercises(customs);
+      customExercises.value = customs;
+      newExercise.name = ''; newExercise.icon = '🏃'; newExercise.caloriesPerMin = 6;
+      showAddExerciseModal.value = false;
+    };
+
+    const deleteExerciseType = (id) => {
+      const customs = Storage.getCustomExercises().filter(e => e.id !== id);
+      Storage.saveCustomExercises(customs);
+      customExercises.value = customs;
+      if (selectedExercise.value === id) selectedExercise.value = 'running';
+    };
+
+    const calculateCalories = () => {
+      const type = allExerciseTypes.value.find(t => t.id === selectedExercise.value);
+      exerciseForm.calories = Math.round((type?.caloriesPerMin || 6) * exerciseForm.duration);
+    };
+
+    // 保存记录
+    const saveReading = () => {
+      const key = selectedDate.value;
+      const records = Storage.getReadingRecords();
+      records[key] = { bookId: selectedBook.value?.id, bookTitle: selectedBook.value?.title, duration: readingForm.duration, currentPage: readingForm.currentPage, note: readingForm.note, timestamp: new Date().toISOString() };
+      Storage.saveReadingRecords(records);
+      if (selectedBook.value && readingForm.currentPage) {
+        const bks = Storage.getBooks();
+        const idx = bks.findIndex(b => b.id === selectedBook.value.id);
+        if (idx !== -1) { bks[idx].currentPage = readingForm.currentPage; Storage.saveBooks(bks); books.value = bks; }
+      }
+      updateStats();
+    };
+
+    const getAISuggestion = () => {
+      const sug = suggestions[selectedExercise.value] || suggestions.default;
+      let s = sug[Math.floor(Math.random() * sug.length)];
+      if (exerciseForm.duration >= 60) s += '\n\n🌟 运动超过1小时，太棒了！';
+      else if (exerciseForm.duration >= 30) s += '\n\n✨ 30分钟以上很有效果！';
+      return s;
+    };
+
+    const saveExercise = () => {
+      const key = selectedDate.value;
+      const records = Storage.getExerciseRecords();
+      const sug = getAISuggestion();
+      aiSuggestion.value = sug;
+      records[key] = { type: selectedExercise.value, duration: exerciseForm.duration, calories: exerciseForm.calories, weight: exerciseForm.weight ? parseFloat(exerciseForm.weight) : null, suggestion: sug, timestamp: new Date().toISOString() };
+      Storage.saveExerciseRecords(records);
+      updateStats();
+    };
+
+    const selectMood = (id) => { selectedMood.value = id; };
+
+    const saveMood = () => {
+      const key = selectedDate.value;
+      const records = Storage.getMoodRecords();
+      records[key] = { mood: selectedMood.value, note: moodNote.value, timestamp: new Date().toISOString() };
+      Storage.saveMoodRecords(records);
+    };
+
+    const completeRecord = () => {
+      saveReading(); saveExercise(); saveMood();
+      const key = selectedDate.value;
+      summaryData.reading = Storage.getReadingRecords()[key];
+      summaryData.exercise = Storage.getExerciseRecords()[key];
+      summaryData.mood = Storage.getMoodRecords()[key];
+      summaryData.quote = positiveQuotes[Math.floor(Math.random() * positiveQuotes.length)];
+      showSummary.value = true;
+    };
+
+    const closeSummary = () => { showSummary.value = false; };
+    const switchTab = (tab) => { activeTab.value = tab; };
+    const getMoodLabel = (id) => { const m = moods.find(x => x.id === id); return m ? m.emoji + ' ' + m.label : ''; };
+    const getExerciseTypeName = (id) => { const t = allExerciseTypes.value.find(x => x.id === id); return t ? t.icon + ' ' + t.name : id; };
+    const formatDuration = (m) => { if (!m) return '0分钟'; if (m < 60) return m + '分钟'; const h = Math.floor(m / 60); const mm = m % 60; return mm > 0 ? h + '小时' + mm + '分钟' : h + '小时'; };
+
+    watch(() => exerciseForm.duration, calculateCalories);
+    watch(selectedExercise, calculateCalories);
+
+    onMounted(() => { loadData(); calculateCalories(); });
+
+    return {
+      activeTab, selectedDate, isToday, displayDate, setToday, onDateChange, switchTab,
+      books, selectedBook, showAddBookModal, newBook, readingForm, readingStats,
+      addBook, deleteBook, selectBook, handleCoverUpload, searchCover, autoSearchCover,
+      readingGoalPercent, bookProgressPercent, weekReadingData, weekDays,
+      allExerciseTypes, customExercises, selectedExercise, exerciseForm, exerciseStats, aiSuggestion,
+      showAddExerciseModal, newExercise, addExerciseType, deleteExerciseType, calculateCalories,
+      exerciseGoalPercent, calorieGoalPercent, weekExerciseData, weekDaysExercise,
+      moods, selectedMood, moodNote, selectMood,
+      showSummary, summaryData, completeRecord, closeSummary, getMoodLabel, getExerciseTypeName, formatDuration
+    };
+  }
+});
+app.mount('#app');
+  </script>
+</body>
+</html>
